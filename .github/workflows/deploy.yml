@@ -1,0 +1,31 @@
+name: Deploy Moon Pad to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Generate build hash
+        id: hash
+        run: echo "sha=$(git rev-parse --short=8 HEAD)" >> $GITHUB_OUTPUT
+
+      - name: Inject hash into sw.js
+        run: |
+          sed -i "s/__BUILD_HASH__/${{ steps.hash.outputs.sha }}/g" sw.js
+          echo "✅ sw.js → CACHE_NAME: moonpad-${{ steps.hash.outputs.sha }}"
+
+      - name: Deploy to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./
+          publish_branch: gh-pages
