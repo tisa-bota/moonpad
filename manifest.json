@@ -2,7 +2,7 @@
   "name": "Moon Pad",
   "short_name": "Moon Pad",
   "description": "Handpan-style musical pad synthesizer",
-  "start_url": "/moonpad/moonpad051104.html",
+  "start_url": "/moonpad/index.html",
   "scope": "/moonpad/",
   "display": "standalone",
   "orientation": "portrait-primary",
