@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Moon Pad ✿ v1.1.0</title>
+
+<!-- PWA -->
+<link rel="manifest" href="/moonpad/manifest.json">
+<meta name="theme-color" content="#c084fc">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Moon Pad">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Nunito+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/moonpad/sw.js').catch(() => {});
+    });
+  }
+</script>
+<style>
+:root {
+  --bg:        #faf7ff;
+  --surface:   #fdfbff;
+  --surface2:  #f5f0ff;
+  --border:    #ddd0f5;
+  --text:      #3d2e5a;
+  --text2:     #7a6a9b;
+  --text3:     #b0a0cc;
+
+  --rose:      #e8b4f8;
+  --peach:     #f9e07a;
+  --mint:      #c9f0d4;
+  --sky:       #cdb8f7;
+  --lavender:  #e0d0ff;
+  --lemon:     #fef3a0;
+  --coral:     #f5c8fc;
+
+  --accent:    #c084fc;
+  --accent2:   #fadd5a;
+
+  --shadow: 0 4px 20px rgba(100,70,180,.10);
+  --shadow-sm: 0 2px 8px rgba(100,70,180,.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  background-image:
+    radial-gradient(ellipse 60% 40% at 20% 10%, #e8d5ff55 0%, transparent 60%),
+    radial-gradient(ellipse 40% 50% at 80% 90%, #fff6b044 0%, transparent 60%),
+    radial-gradient(ellipse 50% 30% at 60% 50%, #f0e4ff55 0%, transparent 60%);
+  min-height: 100vh;
+  color: var(--text);
+}
+
+#app {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 16px 14px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ── Header ── */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.header h1 {
+  font-size: 22px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #ff8fab, #c084fc);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.5px;
+}
+.header .sub {
+  font-size: 11px;
+  color: var(--text3);
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* ── Card ── */
+.card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 22px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+}
+.card-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 10px;
+}
+
+/* ── Presets ── */
+#presets {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.preset-btn {
+  padding: 7px 14px;
+  font-size: 12px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  border-radius: 50px;
+  border: 2px solid transparent;
+  background: var(--surface2);
+  color: var(--text2);
+  cursor: pointer;
+  transition: all .2s;
+  white-space: nowrap;
+}
+.preset-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.preset-btn.active {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 4px 14px rgba(255,143,171,.35);
+}
+
+/* ── Key selector ── */
+#key-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.key-label { font-size: 11px; font-weight: 700; color: var(--text2); margin-right: 2px; }
+
+#key-btns {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.key-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  font-family: 'Nunito', sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all .18s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.key-btn:hover { background: var(--surface2); transform: scale(1.1); }
+.key-btn.active {
+  background: linear-gradient(135deg, #ffb3c6, #d4a5f5);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 3px 12px rgba(212,165,245,.4);
+  transform: scale(1.12);
+}
+.key-btn.black-key {
+  background: linear-gradient(160deg, #e8d5f5, #d4bbf5);
+  color: var(--text);
+  border-color: #c9a8f0;
+  font-size: 9px;
+}
+.key-btn.black-key.active {
+  background: linear-gradient(135deg, #c084fc, #818cf8);
+  color: #fff;
+}
+
+/* Scale selector */
+#scale-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.scale-label { font-size: 11px; font-weight: 700; color: var(--text2); }
+#scale-sel {
+  padding: 5px 12px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--surface2);
+  border: 2px solid var(--border);
+  border-radius: 50px;
+  color: var(--text);
+  cursor: pointer;
+  outline: none;
+}
+
+/* Octave */
+#oct-row { display: flex; gap: 6px; align-items: center; }
+.oct-btn {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--surface2);
+  font-family: 'Nunito', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all .15s;
+  display: flex; align-items: center; justify-content: center;
+}
+.oct-btn:hover { background: var(--surface); transform: scale(1.1); }
+#oct-display {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+  min-width: 30px;
+  text-align: center;
+}
+
+/* ── Pad ── */
+#pad-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1/1;
+  max-height: 320px;
+  max-width: 320px;
+  margin: 0 auto;
+}
+#pad-svg { width: 100%; height: 100%; }
+
+#note-display {
+  font-size: 28px;
+  font-weight: 800;
+  text-align: center;
+  min-height: 36px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -1px;
+  margin: 4px 0;
+}
+
+/* ── Sliders / Knobs ── */
+.ctrl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 10px;
+}
+.ctrl {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.ctrl-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--text3);
+}
+.ctrl-val {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text2);
+  text-align: right;
+}
+
+input[type=range] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 10px;
+  background: var(--surface2);
+  outline: none;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  box-shadow: 0 2px 8px rgba(255,143,171,.4);
+  cursor: pointer;
+  transition: transform .15s;
+}
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+/* LFO type btns */
+.lfo-btns { display: flex; gap: 5px; }
+.lfo-type-btn {
+  flex: 1;
+  padding: 5px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--surface2);
+  color: var(--text2);
+  cursor: pointer;
+  transition: all .15s;
+}
+.lfo-type-btn.active {
+  background: linear-gradient(135deg, #b3e8ff, #d4bbf5);
+  border-color: #aed8f5;
+  color: var(--text);
+}
+
+/* ── Osc Wave selector ── */
+.wave-btns { display: flex; gap: 5px; }
+.wave-btn {
+  flex: 1;
+  padding: 6px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--surface2);
+  color: var(--text2);
+  cursor: pointer;
+  transition: all .15s;
+  text-align: center;
+}
+.wave-btn.active {
+  background: linear-gradient(135deg, #ffd6e7, #e9d5ff);
+  border-color: #f0a0c0;
+  color: var(--text);
+}
+
+/* ── Animations ── */
+@keyframes pop {
+  0%  { transform: scale(1); }
+  40% { transform: scale(1.18); }
+  100%{ transform: scale(1); }
+}
+.pad-hit { animation: pop .25s ease-out; }
+
+@keyframes ripple {
+  0%   { r: 0; opacity: 0.5; }
+  100% { r: 50; opacity: 0; }
+}
+
+/* Section two-col on wider */
+#main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 560px) {
+  #main-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <h1>Moon Pad ✿</h1>
+      <div class="sub">Handpan · Ether · Dream</div>
+    </div>
+  </div>
+
+  <!-- Presets -->
+  <div class="card">
+    <div class="card-title">sound preset</div>
+    <div id="presets">
+      <button class="preset-btn active" data-preset="handpan">🫁 Handpan</button>
+      <button class="preset-btn" data-preset="steelpan">🌊 Steel Pan</button>
+      <button class="preset-btn" data-preset="bell">🔔 Bell</button>
+      <button class="preset-btn" data-preset="windflute">🎋 Wind Flute</button>
+      <button class="preset-btn" data-preset="koto">🎐 Koto</button>
+    </div>
+  </div>
+
+  <!-- Key + Scale + Octave -->
+  <div class="card">
+    <div class="card-title">key &amp; scale</div>
+
+    <div id="key-row" style="margin-bottom:10px;">
+      <span class="key-label">Root</span>
+      <div id="key-btns"></div>
+    </div>
+
+    <div id="scale-row" style="margin-bottom:8px;">
+      <span class="scale-label">Scale</span>
+      <select id="scale-sel">
+        <option value="major">Major</option>
+        <option value="minor" selected>Minor (Natural)</option>
+        <option value="harmonicMinor">Harmonic Minor</option>
+        <option value="majorPenta">Major Pentatonic</option>
+        <option value="minorPenta">Minor Pentatonic</option>
+        <option value="okinawa">沖縄音階</option>
+        <option value="hijaz">Hijaz (アラビア)</option>
+        <option value="wholetone">Whole Tone</option>
+        <option value="diminished">Diminished</option>
+        <option value="chromatic">Chromatic</option>
+      </select>
+    </div>
+
+    <div id="oct-row">
+      <span class="scale-label" style="margin-right:4px;">Octave</span>
+      <button class="oct-btn" id="oct-down">−</button>
+      <div id="oct-display">3</div>
+      <button class="oct-btn" id="oct-up">+</button>
+    </div>
+  </div>
+
+  <!-- Pad + note display -->
+  <div class="card" style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+    <div id="note-display">—</div>
+    <div id="pad-wrap">
+      <svg id="pad-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+  </div>
+
+  <!-- Osc + FX -->
+  <div id="main-grid">
+
+    <!-- Oscillator -->
+    <div class="card">
+      <div class="card-title">oscillator</div>
+      <div class="ctrl-grid">
+
+        <div class="ctrl" style="grid-column:1/-1;">
+          <div class="ctrl-label">waveform</div>
+          <div class="wave-btns" id="wave-btns">
+            <button class="wave-btn active" data-wave="sine">∿ Sine</button>
+            <button class="wave-btn" data-wave="triangle">△ Tri</button>
+            <button class="wave-btn" data-wave="sawtooth">⟋ Saw</button>
+            <button class="wave-btn" data-wave="square">⊓ Sq</button>
+          </div>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-label">attack</div>
+          <input type="range" id="c-attack" min="0.001" max="2" step="0.001" value="0.005">
+          <div class="ctrl-val" id="v-attack">5ms</div>
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-label">decay</div>
+          <input type="range" id="c-decay" min="0.1" max="8" step="0.05" value="2.5">
+          <div class="ctrl-val" id="v-decay">2.5s</div>
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-label">sustain</div>
+          <input type="range" id="c-sustain" min="0" max="1" step="0.01" value="0">
+          <div class="ctrl-val" id="v-sustain">0%</div>
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-label">release</div>
+          <input type="range" id="c-release" min="0.05" max="6" step="0.05" value="0.8">
+          <div class="ctrl-val" id="v-release">0.8s</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FX -->
+    <div class="card">
+      <div class="card-title">effects</div>
+      <div class="ctrl-grid">
+        <div class="ctrl">
+          <div class="ctrl-label">filter</div>
+          <input type="range" id="c-filter" min="100" max="16000" value="2000" step="10">
+          <div class="ctrl-val" id="v-filter">2.0kHz</div>
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-label">reverb</div>
+          <input type="range" id="c-reverb" min="0" max="1" value="0.55" step="0.01">
+          <div class="ctrl-val" id="v-reverb">55%</div>
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-label">delay</div>
+          <input type="range" id="c-delay" min="0" max="0.8" value="0.25" step="0.01">
+          <div class="ctrl-val" id="v-delay">25%</div>
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-label">volume</div>
+          <input type="range" id="c-vol" min="0" max="1" value="0.7" step="0.01">
+          <div class="ctrl-val" id="v-vol">70%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LFO -->
+    <div class="card" style="grid-column:1/-1;">
+      <div class="card-title">LFO</div>
+      <div class="ctrl-grid">
+
+        <div class="ctrl" style="grid-column:1/-1;">
+          <div class="ctrl-label">mode</div>
+          <div class="lfo-btns" id="lfo-type-btns">
+            <button class="lfo-type-btn active" data-lfo="none">Off</button>
+            <button class="lfo-type-btn" data-lfo="vibrato">✦ Vibrato</button>
+            <button class="lfo-type-btn" data-lfo="tremolo">♡ Tremolo</button>
+          </div>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-label">rate</div>
+          <input type="range" id="c-lfo-rate" min="0.1" max="12" step="0.1" value="4">
+          <div class="ctrl-val" id="v-lfo-rate">4.0 Hz</div>
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-label">depth</div>
+          <input type="range" id="c-lfo-depth" min="0" max="1" step="0.01" value="0.3">
+          <div class="ctrl-val" id="v-lfo-depth">30%</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-grid -->
+
+</div><!-- /app -->
+
+<script>
+// ─── Data ───────────────────────────────────────────
+const NOTE_NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const BLACK_KEYS = new Set([1,3,6,8,10]); // C#, D#, F#, G#, A#
+
+const SCALES = {
+  major:         [0,2,4,5,7,9,11],
+  minor:         [0,2,3,5,7,8,10],
+  harmonicMinor: [0,2,3,5,7,8,11],
+  majorPenta:    [0,2,4,7,9],
+  minorPenta:    [0,3,5,7,10],
+  okinawa:       [0,4,5,7,11],
+  hijaz:         [0,1,4,5,7,8,10],
+  wholetone:     [0,2,4,6,8,10],
+  diminished:    [0,2,3,5,6,8,9,11],
+  chromatic:     [0,1,2,3,4,5,6,7,8,9,10,11],
+};
+
+const PRESET_COLORS = {
+  // handpan: 基音(×1) + オクターブ(×2) + 5度上(×3) の自然共鳴構造
+  // harmAmps: 各倍音の初期振幅, harmDecayMult: 各倍音の減衰速度倍率（大きいほど早く消える）
+  handpan:  { main:'#d4b0fc', glow:'rgba(180,120,252,.35)',
+               harmonics:[1, 0.6, 0.28, 0.06],
+               harmRatios:[1, 2, 3, 4],
+               harmDecayMult:[1, 1.8, 3.2, 6.0],
+               strikeNoise: true },
+  steelpan: { main:'#f9e07a', glow:'rgba(240,200,60,.30)', harmonics:[1,0.7,0.3,0.1,0.05] },
+  bell:     { main:'#fef3a0', glow:'rgba(245,220,50,.30)',  harmonics:[1,0.6,0.4,0.25,0.1], bellRatios:[1,2.756,5.404,8.933,13.35] },
+  windflute:{ main:'#c9b8f8', glow:'rgba(150,120,240,.30)', harmonics:[1,0.15,0.05], noiseAmt:0.12 },
+  koto:     { main:'#f5c8fc', glow:'rgba(210,100,240,.30)', harmonics:[1,0.4,0.2,0.08] },
+};
+
+const PRESETS = {
+  handpan:   { name:"Handpan",   attack:0.003, decay:3.5, sustain:0,    release:1.5,  filterFreq:3000, filterQ:1.0, reverbMix:0.62, delayMix:0.15, wave:"sine"    },
+  steelpan:  { name:"Steel Pan", attack:0.002, decay:1.8, sustain:0,    release:0.6,  filterFreq:4000, filterQ:1,   reverbMix:0.35, delayMix:0.3,  wave:"sine"    },
+  bell:      { name:"Bell",      attack:0.001, decay:4.0, sustain:0,    release:1.5,  filterFreq:8000, filterQ:0.5, reverbMix:0.65, delayMix:0.2,  wave:"sine"    },
+  windflute: { name:"Wind Flute",attack:0.08,  decay:1.5, sustain:0.2,  release:1.0,  filterFreq:2500, filterQ:3,   reverbMix:0.7,  delayMix:0.35, wave:"sine"    },
+  koto:      { name:"Koto",      attack:0.003, decay:1.8, sustain:0,    release:0.5,  filterFreq:2800, filterQ:4,   reverbMix:0.45, delayMix:0.15, wave:"sawtooth"},
+};
+
+// ─── State ──────────────────────────────────────────
+let ctx, masterGain, filterNode, reverbConv, reverbGain, delayNode, delayFbGain, delayWetGain, dryGain;
+let currentPreset = 'handpan';
+let selectedRoot  = 2;   // D
+let selectedScale = 'minor';
+let baseOctave    = 3;
+let currentWave   = 'sine';
+let lfoMode       = 'none';
+let scaleNotes    = [];
+let padNodes      = [];
+let activePointers = {};
+let activeGains    = {};
+
+const getParam = id => parseFloat(document.getElementById(id).value);
+
+function midiToFreq(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+
+// ─── Build scale notes ──────────────────────────────
+function buildScale() {
+  const ivs = SCALES[selectedScale];
+  const rootMidi = 12 + selectedRoot + baseOctave * 12;
+  const seen = new Set();
+  scaleNotes = [];
+  for (let rep = 0; rep < 4; rep++) {
+    for (const iv of ivs) {
+      const m = rootMidi + iv + rep * 12;
+      if (m < 24 || m > 96 || seen.has(m)) continue;
+      seen.add(m);
+      scaleNotes.push({ midi: m, freq: midiToFreq(m), name: NOTE_NAMES[m % 12] + Math.floor(m / 12 - 1) });
+    }
+  }
+  scaleNotes.sort((a, b) => a.midi - b.midi);
+  drawPad();
+}
+
+// ─── Audio ──────────────────────────────────────────
+function buildAudio() {
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  masterGain = ctx.createGain(); masterGain.gain.value = getParam('c-vol');
+  filterNode = ctx.createBiquadFilter(); filterNode.type = 'lowpass';
+  filterNode.frequency.value = getParam('c-filter');
+  filterNode.Q.value = 2;
+
+  const dur = 3, sr = ctx.sampleRate;
+  const buf = ctx.createBuffer(2, dur * sr, sr);
+  for (let c = 0; c < 2; c++) {
+    const d = buf.getChannelData(c);
+    for (let i = 0; i < dur * sr; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / (dur * sr), 2);
+  }
+  reverbConv = ctx.createConvolver(); reverbConv.buffer = buf;
+  reverbGain = ctx.createGain(); reverbGain.gain.value = getParam('c-reverb');
+  delayNode  = ctx.createDelay(1.0); delayNode.delayTime.value = 0.35;
+  delayFbGain = ctx.createGain(); delayFbGain.gain.value = 0.38;
+  delayWetGain = ctx.createGain(); delayWetGain.gain.value = getParam('c-delay');
+  dryGain = ctx.createGain(); dryGain.gain.value = 1;
+
+  filterNode.connect(dryGain);
+  filterNode.connect(reverbConv); reverbConv.connect(reverbGain);
+  filterNode.connect(delayNode); delayNode.connect(delayFbGain);
+  delayFbGain.connect(delayNode); delayNode.connect(delayWetGain);
+  dryGain.connect(masterGain); reverbGain.connect(masterGain); delayWetGain.connect(masterGain);
+  masterGain.connect(ctx.destination);
+}
+
+// ─── Handpan Modal Synthesis ────────────────────────
+// 学術研究（Modal Synthesis of the Handpan Sound）に基づく実装
+// 各トーンフィールドは 1:2:3 の倍音＋Helmholtz腔体共鳴をモーダル合成で再現
+function playHandpan(note, velocity = 0.8) {
+  const now = ctx.currentTime;
+  const dec = getParam('c-decay');   // UIのDecayを基準減衰時間として使用
+  const rel = getParam('c-release');
+
+  // インパルスバッファ（ごく短いクリック = 打撃の物理的起点）
+  const impulseDur = 0.002;
+  const impBuf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * impulseDur), ctx.sampleRate);
+  const impData = impBuf.getChannelData(0);
+  // 半正弦波インパルス（ハード打撃より指打ちに近いソフトな起点）
+  for (let i = 0; i < impData.length; i++) {
+    impData[i] = Math.sin(Math.PI * i / impData.length) * velocity;
+  }
+
+  // 出力バス
+  const out = ctx.createGain();
+  out.gain.value = 1;
+  out.connect(filterNode);
+
+  // ── モーダル共鳴フィルターバンク ──
+  // 研究より: 倍音比率 1:2:3、各モードごとに異なる減衰（Q値）
+  // modes: [ratio, relativeGain, decayTimeConst]
+  // ※ decayTimeConst = 時定数（大きいほど長く響く）
+  const modes = [
+    { ratio: 1,    gain: 1.00,  tau: dec * 1.00,  q: 120 },  // 基音（最長）
+    { ratio: 2,    gain: 0.55,  tau: dec * 0.45,  q: 90  },  // オクターブ上
+    { ratio: 3,    gain: 0.22,  tau: dec * 0.22,  q: 70  },  // コンパウンド5度
+    { ratio: 4,    gain: 0.06,  tau: dec * 0.10,  q: 50  },  // 4次倍音（早く減衰）
+    // Helmholtz腔体共鳴（全音共通の低域ブーン: 約82Hz周辺）
+    { ratio: null, freq: 82,    gain: 0.04,  tau: dec * 0.60, q: 30 },
+  ];
+
+  modes.forEach(m => {
+    const freq = m.freq != null ? m.freq : note.freq * m.ratio;
+    if (freq > ctx.sampleRate / 2 - 100) return; // ナイキスト超過スキップ
+
+    // 共鳴BPFフィルター（IIRの代替：BiquadFilter peaking で近似）
+    const bpf = ctx.createBiquadFilter();
+    bpf.type = 'bandpass';
+    bpf.frequency.value = freq;
+    bpf.Q.value = m.q;
+
+    // 各モードの振幅エンベロープ
+    const mg = ctx.createGain();
+    mg.gain.setValueAtTime(m.gain * velocity * 0.5, now);
+    mg.gain.setTargetAtTime(0.0001, now + 0.001, m.tau * 0.36); // 指数減衰
+
+    // インパルスソース（モードごとに独立）
+    const src = ctx.createBufferSource();
+    src.buffer = impBuf;
+    src.connect(bpf); bpf.connect(mg); mg.connect(out);
+    src.start(now);
+  });
+
+  // ── 打撃ノイズ（指が皮膚に触れる「コン」音） ──
+  // 非常に短く(~25ms)、高めのバンドパスでメタリックな質感を付加
+  const strikeDur = 0.025;
+  const snBuf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * strikeDur), ctx.sampleRate);
+  const snData = snBuf.getChannelData(0);
+  for (let i = 0; i < snData.length; i++) snData[i] = Math.random() * 2 - 1;
+  const snSrc = ctx.createBufferSource(); snSrc.buffer = snBuf;
+  const snBpf = ctx.createBiquadFilter(); snBpf.type = 'bandpass';
+  snBpf.frequency.value = Math.min(note.freq * 4.5, 6000); snBpf.Q.value = 3;
+  const snHp = ctx.createBiquadFilter(); snHp.type = 'highpass';
+  snHp.frequency.value = 1200;
+  const snGain = ctx.createGain();
+  snGain.gain.setValueAtTime(velocity * 0.18, now);
+  snGain.gain.exponentialRampToValueAtTime(0.0001, now + strikeDur);
+  snSrc.connect(snBpf); snBpf.connect(snHp); snHp.connect(snGain); snGain.connect(out);
+  snSrc.start(now);
+
+  // ── ピッチドロップ（打撃直後の金属板のたわみ） ──
+  // 基音オシレーターを薄く重ねてピッチ揺らぎを表現
+  const pdOsc = ctx.createOscillator(); pdOsc.type = 'sine';
+  const dropAmt = note.freq * 0.018;
+  pdOsc.frequency.setValueAtTime(note.freq + dropAmt, now);
+  pdOsc.frequency.setTargetAtTime(note.freq, now + 0.001, 0.012);
+  const pdG = ctx.createGain();
+  pdG.gain.setValueAtTime(velocity * 0.12, now);
+  pdG.gain.setTargetAtTime(0.0001, now + 0.001, dec * 0.5);
+  pdOsc.connect(pdG); pdG.connect(out);
+  pdOsc.start(now); pdOsc.stop(now + dec * 3 + rel + 0.5);
+
+  // ── LFO (vibrato / tremolo) ──
+  if (lfoMode !== 'none') {
+    const lfo = ctx.createOscillator();
+    lfo.type = 'sine';
+    lfo.frequency.value = getParam('c-lfo-rate');
+    const depth = getParam('c-lfo-depth');
+    if (lfoMode === 'tremolo') {
+      const tg = ctx.createGain(); tg.gain.value = 0.3 * depth;
+      lfo.connect(tg); tg.connect(out.gain);
+    }
+    lfo.start(now); lfo.stop(now + dec * 3 + rel + 1.0);
+  }
+
+  // リリース（全体フェードアウト）
+  out.gain.setTargetAtTime(0.0001, now + dec * 2.5, rel * 0.5);
+  document.getElementById('note-display').textContent = note.name;
+}
+
+function playNote(note, velocity = 0.8) {
+  if (!ctx) buildAudio();
+  if (ctx.state === 'suspended') ctx.resume();
+
+  // ハンドパンはモーダル合成専用ルートへ
+  if (currentPreset === 'handpan') {
+    playHandpan(note, velocity);
+    return;
+  }
+
+  const p     = PRESETS[currentPreset];
+  const pc    = PRESET_COLORS[currentPreset];
+  const now   = ctx.currentTime;
+  const att   = getParam('c-attack');
+  const dec   = getParam('c-decay');
+  const sus   = getParam('c-sustain');
+  const rel   = getParam('c-release');
+
+  const out = ctx.createGain();
+  out.gain.setValueAtTime(0.0001, now);
+  out.gain.linearRampToValueAtTime(velocity * 0.4, now + att);
+  if (sus < 0.01) {
+    out.gain.setTargetAtTime(0.0001, now + att, dec * 0.28);
+  } else {
+    out.gain.linearRampToValueAtTime(velocity * 0.4 * Math.max(sus, 0.001), now + att + dec);
+  }
+
+  // LFO
+  let lfoGain = null;
+  let audioOut = out;
+  if (lfoMode !== 'none') {
+    const lfo = ctx.createOscillator();
+    lfo.type = 'sine';
+    lfo.frequency.value = getParam('c-lfo-rate');
+    const depth = getParam('c-lfo-depth');
+    if (lfoMode === 'vibrato') {
+      lfoGain = ctx.createGain();
+      lfoGain.gain.value = note.freq * 0.05 * depth;
+      lfo.connect(lfoGain);
+    } else if (lfoMode === 'tremolo') {
+      lfoGain = ctx.createGain();
+      lfoGain.gain.value = 0.3 * depth;
+      const tremoloGain = ctx.createGain();
+      tremoloGain.gain.value = 1;
+      lfo.connect(lfoGain);
+      lfoGain.connect(tremoloGain.gain);
+      out.connect(tremoloGain);
+      audioOut = tremoloGain;
+    }
+    lfo.start(now);
+    lfo.stop(now + att + dec + rel + 1.0);
+  }
+  audioOut.connect(filterNode);
+
+  const bellRatios = pc.bellRatios || null;
+  pc.harmonics.forEach((amp, i) => {
+    const osc = ctx.createOscillator();
+    osc.type = i === 0 ? currentWave : 'sine';
+    const ratio = bellRatios ? (bellRatios[i] || i * 3) : (i === 0 ? 1 : i === 1 ? 2 : i === 2 ? 3 : i * 2 + 1);
+    osc.frequency.value = note.freq * ratio;
+    if (lfoMode === 'vibrato' && lfoGain) lfoGain.connect(osc.frequency);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(amp * velocity * 0.4, now + att);
+    g.gain.setTargetAtTime(amp * velocity * 0.4 * Math.max(sus, 0.0001), now + att, dec * 0.35);
+    osc.connect(g); g.connect(out);
+    osc.start(now); osc.stop(now + att + dec + rel + 1.0);
+  });
+
+  if (pc.noiseAmt) {
+    const noiseDur = Math.max(att + dec + rel + 1.0, 2.0);
+    const nb = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * noiseDur), ctx.sampleRate);
+    const nd = nb.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    const ns = ctx.createBufferSource(); ns.buffer = nb;
+    const ng = ctx.createGain(); ng.gain.value = pc.noiseAmt * velocity;
+    const nf = ctx.createBiquadFilter(); nf.type = 'bandpass';
+    nf.frequency.value = note.freq; nf.Q.value = 5;
+    ns.connect(nf); nf.connect(ng); ng.connect(out);
+    ns.start(now); ns.stop(now + noiseDur);
+  }
+
+  out.gain.setTargetAtTime(0.0001, now + att + dec, rel * 0.4);
+  document.getElementById('note-display').textContent = note.name;
+}
+
+// ─── Pad drawing ────────────────────────────────────
+function drawPad() {
+  const svg = document.getElementById('pad-svg');
+  svg.innerHTML = ''; padNodes = [];
+
+  const W = svg.clientWidth || 280, H = svg.clientHeight || 280;
+  const cx = W / 2, cy = H / 2;
+  const pc = PRESET_COLORS[currentPreset];
+  const col = pc.main;
+
+  // bg circle
+  const bg = makeSvg('circle', { cx, cy, r: Math.min(cx, cy) - 4,
+    fill: col + '20', stroke: col + '60', 'stroke-width': '2' });
+  svg.appendChild(bg);
+
+  if (!scaleNotes.length) {
+    const t = makeSvg('text', { x: cx, y: cy, 'text-anchor':'middle',
+      'dominant-baseline':'middle', 'font-size':'12', fill:'#c4a090' });
+    t.textContent = 'キーを選んでね ✿';
+    svg.appendChild(t); return;
+  }
+
+  const outerR = Math.min(cx, cy) - 10;
+  const dingR  = outerR * 0.16;
+  const tonesMax = Math.min(scaleNotes.length - 1, 8);
+  const innerMax = Math.min(scaleNotes.length - 1 - tonesMax, 6);
+
+  // Ding
+  const dn = scaleNotes[0];
+  addPadNode(svg, cx, cy, dingR, dn, col, '11', padNodes);
+
+  // Outer ring tones
+  const tones = scaleNotes.slice(1, 1 + tonesMax);
+  const tR = outerR * 0.135;
+  const circR = outerR * 0.70;
+  tones.forEach((n, i) => {
+    const ang = (2 * Math.PI / tones.length) * i - Math.PI / 2;
+    const nx = cx + circR * Math.cos(ang), ny = cy + circR * Math.sin(ang);
+    addPadNode(svg, nx, ny, tR, n, col, '9', padNodes, col + '50');
+  });
+
+  // Inner ring
+  const extras = scaleNotes.slice(1 + tonesMax, 1 + tonesMax + innerMax);
+  if (extras.length) {
+    const eR = tR * 0.78, eCircR = outerR * 0.40;
+    extras.forEach((n, i) => {
+      const ang = (2 * Math.PI / extras.length) * i - Math.PI / 2;
+      const nx = cx + eCircR * Math.cos(ang), ny = cy + eCircR * Math.sin(ang);
+      addPadNode(svg, nx, ny, eR, n, col, '8', padNodes, col + '30');
+    });
+  }
+
+  setupPadEvents();
+}
+
+function addPadNode(svg, nx, ny, r, note, col, fs, nodes, fillOverride) {
+  const fill = fillOverride || (col + '35');
+  const el = makeSvg('circle', {
+    cx: nx, cy: ny, r,
+    fill, stroke: col + '99', 'stroke-width': '1.5',
+    style: 'cursor:pointer; transition: filter .15s;'
+  });
+  svg.appendChild(el);
+  const t = makeSvg('text', {
+    x: nx, y: ny + 1, 'text-anchor':'middle', 'dominant-baseline':'middle',
+    'font-size': fs, fill: '#5a3e35aa', 'pointer-events':'none',
+    'font-family':'Nunito, sans-serif', 'font-weight':'700'
+  });
+  t.textContent = note.name;
+  svg.appendChild(t);
+  nodes.push({ el, note, cx: nx, cy: ny, r, origFill: fill, col });
+}
+
+function makeSvg(tag, attrs) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return el;
+}
+
+// ─── Pad interaction ────────────────────────────────
+function getNearestNode(clientX, clientY) {
+  const svg = document.getElementById('pad-svg');
+  const rect = svg.getBoundingClientRect();
+  const sx = svg.clientWidth / rect.width, sy = svg.clientHeight / rect.height;
+  const x = (clientX - rect.left) * sx, y = (clientY - rect.top) * sy;
+  let best = null, bestD = Infinity;
+  for (const n of padNodes) {
+    const d = Math.hypot(n.cx - x, n.cy - y);
+    if (d < bestD) { bestD = d; best = n; }
+  }
+  // パッドノードの半径内にいる場合のみ反応（外側タップを無視）
+  return (best && bestD <= best.r * 2.2) ? best : null;
+}
+
+function hitNode(n, velocity = 0.8) {
+  if (!n) return;
+  playNote(n.note, velocity);
+  // flash
+  n.el.setAttribute('fill', n.col + 'cc');
+  n.el.setAttribute('filter', `drop-shadow(0 0 8px ${n.col})`);
+  setTimeout(() => {
+    n.el.setAttribute('fill', n.origFill);
+    n.el.removeAttribute('filter');
+  }, 250);
+
+  // ripple
+  const svg = document.getElementById('pad-svg');
+  const rip = makeSvg('circle', {
+    cx: n.cx, cy: n.cy, r: n.r,
+    fill: 'none', stroke: n.col, 'stroke-width': '2', opacity: '0.6'
+  });
+  svg.appendChild(rip);
+  let frame = 0;
+  const grow = () => {
+    frame++;
+    const r = n.r + frame * 2.5;
+    const op = Math.max(0, 0.6 - frame * 0.04);
+    rip.setAttribute('r', r);
+    rip.setAttribute('opacity', op);
+    if (op > 0) requestAnimationFrame(grow);
+    else rip.remove();
+  };
+  requestAnimationFrame(grow);
+}
+
+function setupPadEvents() {
+  const svg = document.getElementById('pad-svg');
+  svg.onmousedown = e => {
+    const n = getNearestNode(e.clientX, e.clientY);
+    if (n) { hitNode(n); svg._drag = true; svg._last = n?.note?.midi; }
+  };
+  svg.onmousemove = e => {
+    if (!svg._drag) return;
+    const n = getNearestNode(e.clientX, e.clientY);
+    if (n && n.note.midi !== svg._last) { hitNode(n, 0.6); svg._last = n.note.midi; }
+  };
+  // mouseup は一度だけ登録（重複防止）
+  if (!window._moonpadMouseUp) {
+    window._moonpadMouseUp = () => {
+      const svg = document.getElementById('pad-svg');
+      if (svg) svg._drag = false;
+    };
+    window.addEventListener('mouseup', window._moonpadMouseUp);
+  }
+  svg.addEventListener('touchstart', e => {
+    e.preventDefault();
+    for (const t of e.changedTouches) {
+      const n = getNearestNode(t.clientX, t.clientY);
+      hitNode(n); activePointers[t.identifier] = n?.note?.midi;
+    }
+  }, { passive: false });
+  svg.addEventListener('touchmove', e => {
+    e.preventDefault();
+    for (const t of e.changedTouches) {
+      const n = getNearestNode(t.clientX, t.clientY);
+      if (n && n.note.midi !== activePointers[t.identifier]) {
+        hitNode(n, 0.6); activePointers[t.identifier] = n.note.midi;
+      }
+    }
+  }, { passive: false });
+  svg.addEventListener('touchend', e => {
+    for (const t of e.changedTouches) delete activePointers[t.identifier];
+  });
+}
+
+// ─── UI wiring ──────────────────────────────────────
+
+// Key buttons
+const keyBtnsEl = document.getElementById('key-btns');
+NOTE_NAMES.forEach((name, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'key-btn' + (BLACK_KEYS.has(i) ? ' black-key' : '');
+  btn.textContent = name;
+  btn.dataset.root = i;
+  if (i === selectedRoot) btn.classList.add('active');
+  btn.onclick = () => {
+    document.querySelectorAll('.key-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedRoot = i;
+    buildScale();
+  };
+  keyBtnsEl.appendChild(btn);
+});
+
+// Scale
+document.getElementById('scale-sel').onchange = e => {
+  selectedScale = e.target.value; buildScale();
+};
+
+// Octave
+document.getElementById('oct-up').onclick = () => {
+  if (baseOctave < 5) { baseOctave++; document.getElementById('oct-display').textContent = baseOctave; buildScale(); }
+};
+document.getElementById('oct-down').onclick = () => {
+  if (baseOctave > 1) { baseOctave--; document.getElementById('oct-display').textContent = baseOctave; buildScale(); }
+};
+
+// Presets
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentPreset = btn.dataset.preset;
+    const p = PRESETS[currentPreset];
+    // sync sliders
+    ['attack','decay','sustain','release'].forEach(k => {
+      const el = document.getElementById('c-' + k);
+      if (el) { el.value = p[k]; el.dispatchEvent(new Event('input')); }
+    });
+    document.getElementById('c-filter').value = p.filterFreq;
+    document.getElementById('c-filter').dispatchEvent(new Event('input'));
+    document.getElementById('c-reverb').value = p.reverbMix;
+    document.getElementById('c-reverb').dispatchEvent(new Event('input'));
+    document.getElementById('c-delay').value = p.delayMix;
+    document.getElementById('c-delay').dispatchEvent(new Event('input'));
+    // wave
+    currentWave = p.wave;
+    document.querySelectorAll('.wave-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.wave === p.wave);
+    });
+    if (scaleNotes.length) drawPad();
+  };
+});
+
+// Wave buttons
+document.querySelectorAll('.wave-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.wave-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentWave = btn.dataset.wave;
+  };
+});
+
+// LFO type
+document.querySelectorAll('.lfo-type-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.lfo-type-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    lfoMode = btn.dataset.lfo;
+  };
+});
+
+// Slider display helpers
+function fmt(id, val, fn) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = fn(val);
+}
+
+[
+  ['c-attack',    'v-attack',  v => v < 1 ? Math.round(v*1000)+'ms' : v.toFixed(2)+'s'],
+  ['c-decay',     'v-decay',   v => v.toFixed(1)+'s'],
+  ['c-sustain',   'v-sustain', v => Math.round(v*100)+'%'],
+  ['c-release',   'v-release', v => v.toFixed(1)+'s'],
+  ['c-filter',    'v-filter',  v => v >= 1000 ? (v/1000).toFixed(1)+'kHz' : Math.round(v)+'Hz'],
+  ['c-reverb',    'v-reverb',  v => Math.round(v*100)+'%'],
+  ['c-delay',     'v-delay',   v => Math.round(v*100)+'%'],
+  ['c-vol',       'v-vol',     v => Math.round(v*100)+'%'],
+  ['c-lfo-rate',  'v-lfo-rate',v => v.toFixed(1)+' Hz'],
+  ['c-lfo-depth', 'v-lfo-depth',v => Math.round(v*100)+'%'],
+].forEach(([slId, dispId, fn]) => {
+  const sl = document.getElementById(slId);
+  if (!sl) return;
+  sl.oninput = e => {
+    fmt(dispId, +e.target.value, fn);
+    // live audio param changes
+    if (!ctx) return;
+    if (slId === 'c-filter')  filterNode.frequency.setTargetAtTime(+e.target.value, ctx.currentTime, .02);
+    if (slId === 'c-reverb')  reverbGain.gain.setTargetAtTime(+e.target.value, ctx.currentTime, .02);
+    if (slId === 'c-delay')   delayWetGain.gain.setTargetAtTime(+e.target.value, ctx.currentTime, .02);
+    if (slId === 'c-vol')     masterGain.gain.setTargetAtTime(+e.target.value, ctx.currentTime, .02);
+  };
+  fmt(slId, +sl.value, fn); // init display
+});
+
+// Resize
+window.addEventListener('resize', () => { if (scaleNotes.length) drawPad(); });
+
+// Init: start with D minor
+buildScale();
+</script>
+</body>
+</html>
