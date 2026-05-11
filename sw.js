@@ -1,6 +1,6 @@
 // Moon Pad — Service Worker
-// 1632a469 は GitHub Actions が自動でコミットSHAに置換します
-const VERSION = '1632a469';
+// 7405c54c は GitHub Actions が自動でコミットSHAに置換します
+const VERSION = '7405c54c';
 const CACHE_NAME = `moonpad-${VERSION}`;
 
 const ASSETS = [
